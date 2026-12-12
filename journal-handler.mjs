@@ -2,6 +2,7 @@ import {settings,branded} from './branding.mjs';
 import {platform} from './platform.mjs';
 import {billingConfiguration} from './billing.mjs';
 import { readFile } from 'node:fs/promises';
+import {sitemapXml} from './sitemap.mjs';
 
 const files=new Map(['index.html','styles.css','script.js','journal.css','journal.js','help.js','help.css'].map(name=>['/'+name,name]));
 const types={html:'text/html',css:'text/css',js:'text/javascript'};
@@ -21,6 +22,18 @@ export async function handler(req,res){
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({answer:(await upstream.json()).choices[0].message.content}));return;
     }
     const path=new URL(req.url,'http://localhost').pathname;
+    if(path==='/robots.txt'&&['GET','HEAD'].includes(req.method)){
+      const robots='User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\n\nSitemap: https://sinemagic.blog/sitemap.xml\n';
+      res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}).end(req.method==='HEAD'?undefined:robots);
+      return;
+    }
+    if(path==='/sitemap.xml'&&['GET','HEAD'].includes(req.method)){
+      try{
+        const xml=await sitemapXml();
+        res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=300'}).end(req.method==='HEAD'?undefined:xml);
+      }catch{res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end('Sitemap temporarily unavailable');}
+      return;
+    }
     if(path==='/google62d8d9555bee26af.html'&&req.method==='GET'){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(await readFile(new URL('./dist/google62d8d9555bee26af.html',import.meta.url)));
       return;
