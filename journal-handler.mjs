@@ -34,6 +34,10 @@ export async function handler(req,res){
       }catch{res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end('Sitemap temporarily unavailable');}
       return;
     }
+    if(path==='/yandex_337d354cbe367a53.html'&&req.method==='GET'){
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(await readFile(new URL('./dist/yandex_337d354cbe367a53.html',import.meta.url)));
+      return;
+    }
     if(path==='/google62d8d9555bee26af.html'&&req.method==='GET'){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(await readFile(new URL('./dist/google62d8d9555bee26af.html',import.meta.url)));
       return;
